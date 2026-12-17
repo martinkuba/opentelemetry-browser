@@ -1,0 +1,41 @@
+# Generates "src/semconv/{attributes,events}.ts" from the client-side semantic
+# conventions registry (https://github.com/open-telemetry/semantic-conventions-client-side).
+#
+# Only the conventions the registry defines itself are generated, i.e. entries
+# without `provenance.source`. Conventions it imports from the core registry
+# (e.g. `url.full`) come from `@opentelemetry/semantic-conventions`.
+templates:
+  - pattern: attributes.ts.j2
+    file_name: attributes.ts
+    filter: >
+      {
+        attributes: ((.registry.attributes // [])
+          | map(select(.provenance.source | not))
+          | unique_by(.key))
+      }
+    application_mode: single
+  - pattern: events.ts.j2
+    file_name: events.ts
+    filter: >
+      {
+        events: ((.registry.events // [])
+          | map(select(.provenance.source | not))
+          | sort_by(.name))
+      }
+    application_mode: single
+
+# https://github.com/open-telemetry/weaver/blob/main/crates/weaver_forge/README.md#comment-filter
+comment_formats:
+  jsdoc:
+    format: markdown
+    header: "/**"
+    prefix: " * "
+    footer: " */"
+    trim: true
+    indent_first_level_list_items: true
+    escape_backslashes: true
+default_comment_format: jsdoc
+
+whitespace_control:
+  trim_blocks: true
+  lstrip_blocks: true

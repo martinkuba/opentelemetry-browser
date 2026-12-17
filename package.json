@@ -29,6 +29,7 @@
     "lint:biome": "biome check --write",
     "lint:ci": "biome ci && npm run check",
     "validate": "node scripts/validate.js",
+    "generate:semconv": "scripts/semconv/generate.sh",
     "test": "turbo run test",
     "test:e2e": "turbo run test:e2e",
     "test:watch": "turbo run test:watch",
